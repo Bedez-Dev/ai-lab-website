@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UAIRL — Uludağ University AI Research Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d1b2a;
+      --navy2:  #162032;
+      --blue:   #1a73e8;
+      --blue-lt:#e8f1fd;
+      --teal:   #00b89c;
+      --teal-lt:#e0f7f3;
+      --accent: #f4a623;
+      --text:   #0d1b2a;
+      --muted:  #5a6a7a;
+      --border: #dde4ed;
+      --bg:     #f7f9fc;
+      --white:  #ffffff;
+      --radius: 10px;
+      --font:   'DM Sans', sans-serif;
+      --mono:   'DM Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); color: var(--text); background: var(--bg); font-size: 16px; line-height: 1.7; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 62px;
+      transition: box-shadow 0.2s;
+    }
+    nav.scrolled { box-shadow: 0 1px 16px rgba(13,27,42,0.09); }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--navy); display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; color: var(--teal); font-weight: 500;
+      line-height: 1.3; text-align: center; letter-spacing: 0.5px;
+    }
+    .nav-name { font-size: 14px; font-weight: 600; color: var(--navy); letter-spacing: -0.2px; }
+    .nav-links { display: flex; list-style: none; }
+    .nav-links a {
+      display: block; padding: 0 16px; line-height: 62px;
+      font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); border-color: var(--blue); }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none; flex-direction: column; justify-content: center;
+      gap: 5px; width: 36px; height: 36px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; height: 2px; background: var(--navy); border-radius: 2px;
+      transition: transform 0.25s, opacity 0.2s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* MOBILE DRAWER */
+    .mobile-menu {
+      display: none; flex-direction: column;
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1.5rem 1rem;
+      position: sticky; top: 62px; z-index: 99;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 15px; font-weight: 500; color: var(--muted);
+      text-decoration: none; padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover { color: var(--blue); }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-stagger > * {
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .reveal-stagger.visible > *:nth-child(1) { opacity:1; transform:none; transition-delay:0.05s; }
+    .reveal-stagger.visible > *:nth-child(2) { opacity:1; transform:none; transition-delay:0.15s; }
+    .reveal-stagger.visible > *:nth-child(3) { opacity:1; transform:none; transition-delay:0.25s; }
+    .reveal-stagger.visible > *:nth-child(4) { opacity:1; transform:none; transition-delay:0.35s; }
+    .reveal-stagger.visible > *:nth-child(5) { opacity:1; transform:none; transition-delay:0.45s; }
+
+    /* HERO */
+    .hero { background: var(--navy); padding: 5rem 2.5rem 4rem; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 80% 50%, rgba(26,115,232,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(0,184,156,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-inner { max-width: 860px; margin: 0 auto; position: relative; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 11px; color: var(--teal);
+      background: rgba(0,184,156,0.12); border: 1px solid rgba(0,184,156,0.3);
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 1.5rem; letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 300; color: #fff;
+      line-height: 1.15; letter-spacing: -1px; margin-bottom: 0.5rem;
+    }
+    .hero h1 strong { font-weight: 600; }
+    .hero-sub { font-size: 15px; color: rgba(255,255,255,0.55); font-family: var(--mono); margin-bottom: 1.5rem; }
+    .hero p { font-size: 16px; color: rgba(255,255,255,0.75); max-width: 600px; line-height: 1.75; margin-bottom: 2rem; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.07);
+    }
+
+    /* SECTIONS */
+    section { padding: 4rem 2.5rem; }
+    .section-inner { max-width: 960px; margin: 0 auto; }
+    .section-label {
+      font-family: var(--mono); font-size: 11px; font-weight: 500;
+      color: var(--blue); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    .section-title { font-size: 1.75rem; font-weight: 600; color: var(--navy); letter-spacing: -0.5px; margin-bottom: 2rem; }
+    .divider { border: none; border-top: 1px solid var(--border); }
+
+    /* NEWS */
+    #news { background: var(--white); }
+    .news-list { display: flex; flex-direction: column; }
+    .news-item { display: flex; gap: 1.5rem; align-items: flex-start; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+    .news-item:last-child { border-bottom: none; }
+    .news-date { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 90px; padding-top: 3px; }
+    .news-dot  { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); margin-top: 8px; flex-shrink: 0; }
+    .news-text { font-size: 14px; color: var(--text); line-height: 1.65; }
+    .news-text strong { font-weight: 500; }
+    .tag-new {
+      display: inline-block; font-size: 10px; font-weight: 600;
+      background: var(--teal-lt); color: var(--teal);
+      padding: 2px 7px; border-radius: 4px; margin-left: 6px; vertical-align: middle;
+    }
+
+    /* RESEARCH */
+    #research { background: var(--bg); }
+    .research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .research-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .research-card:hover { box-shadow: 0 4px 20px rgba(13,27,42,0.08); transform: translateY(-2px); }
+    .rc-icon { width: 40px; height: 40px; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; }
+    .rc-nlp { background: var(--blue-lt); }
+    .rc-ml  { background: var(--teal-lt); }
+    .rc-net { background: #fef3e2; }
+    .rc-icon svg { width: 20px; height: 20px; }
+    .research-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 0.5rem; color: var(--navy); }
+    .research-card p  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* PUBLICATIONS */
+    #publications { background: var(--white); }
+    .pub-list { display: flex; flex-direction: column; gap: 16px; }
+    .pub-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.2rem 1.4rem;
+      display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .pub-year { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 42px; padding-top: 2px; }
+    .pub-title { font-size: 14px; font-weight: 500; color: var(--navy); margin-bottom: 3px; }
+    .pub-authors { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .pub-venue {
+      display: inline-block; font-size: 11px; font-weight: 500;
+      background: var(--blue-lt); color: var(--blue); padding: 2px 8px; border-radius: 4px;
+    }
+
+    /* PEOPLE */
+    #people { background: var(--bg); }
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+    .person-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem 1rem; text-align: center;
+    }
+    .person-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      margin: 0 auto 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 600; color: var(--white);
+    }
+    .person-card h4 { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+    .person-card p  { font-size: 12px; color: var(--muted); }
+    .person-pi .person-avatar { width: 80px; height: 80px; font-size: 24px; }
+    .pi-badge {
+      font-size: 10px; font-weight: 600; background: var(--navy); color: #fff;
+      padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px;
+    }
+    .people-section-title {
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.5px; text-transform: uppercase; margin: 2rem 0 1rem;
+    }
+
+    /* CONTACT */
+    #contact { background: var(--navy); color: rgba(255,255,255,0.8); }
+    #contact .section-label { color: var(--teal); }
+    #contact .section-title { color: #fff; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .contact-item { display: flex; flex-direction: column; gap: 4px; }
+    .contact-item label { font-size: 11px; font-family: var(--mono); color: rgba(255,255,255,0.4); letter-spacing: 1px; text-transform: uppercase; }
+    .contact-item span  { font-size: 14px; color: rgba(255,255,255,0.85); }
+    .contact-item a     { color: var(--teal); text-decoration: none; font-size: 14px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--navy2); border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 1.5rem 2.5rem; text-align: center;
+      font-size: 12px; color: rgba(255,255,255,0.3); font-family: var(--mono);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 3rem 1.25rem; }
+      .hero { padding: 3rem 1.25rem; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a class="nav-brand" href="#">
+    <img src="buu_logo_uludag_png.png" width="36" height="36" style="border-radius:8px">
+    <span class="nav-name">AI Research Lab Test Website</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#news">News</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#people">People</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobil drawer -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#news"         onclick="closeMobile()">News</a>
+  <a href="#research"     onclick="closeMobile()">Research</a>
+  <a href="#publications" onclick="closeMobile()">Publications</a>
+  <a href="#people"       onclick="closeMobile()">People</a>
+  <a href="#contact"      onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">&#9632; Uludağ University — Bursa, Turkey</div>
+    <h1><strong>AI Research</strong><br>Laboratory</h1>
+    <div class="hero-sub">Uludağ University &nbsp;&middot;&nbsp; Dept. of Computer Engineering</div>
+    <p>
+      We pursue fundamental and applied research at the intersection of machine learning,
+      natural language processing, and heterogeneous network analysis. Our goal is to develop
+      intelligent systems that understand, reason, and act in complex real-world environments.
+    </p>
+    <div class="hero-badges">
+      <span class="badge">Natural Language Processing</span>
+      <span class="badge">Machine Learning &amp; Deep Learning</span>
+      <span class="badge">Heterogeneous Networks</span>
+    </div>
+  </div>
+</header>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="section-inner">
+    <div class="section-label reveal">Latest</div>
+    <div class="section-title reveal">News</div>
+    <div class="news-list reveal-stagger">
+      <div class="news-item">
+        <span class="news-date">Apr. 2025</span>
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <strong>[Placeholder]</strong> Paper accepted at a top AI conference.
+          <span class="tag-new">NEW</span>
+        </div>
+      </div>
+      <div class="news-item">
+        <span class="news-date">Feb. 2025</span>
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <strong>[Placeholder]</strong> New research project on heterogeneous graph learning has started. Funded by [funding body].
+        </div>
+      </div>
+      <div class="news-item">
+        <span class="news-date">Jan. 2025</span>
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <strong>[Placeholder]</strong> We welcome two new PhD students to the lab. Welcome!
+        </div>
+      </div>
+      <div class="news-item">
+        <span class="news-date">Sep. 2024</span>
+        <div class="news-dot"></div>
+        <div class="news-text">
+          <strong>[Placeholder]</strong> Lab officially established at the Department of Computer Engineering, Uludağ University.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="section-inner">
+    <div class="section-label reveal">What we work on</div>
+    <div class="section-title reveal">Research Areas</div>
+    <div class="research-grid reveal-stagger">
+      <div class="research-card">
+        <div class="rc-icon rc-nlp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3>Natural Language Processing</h3>
+        <p>Building models that understand, generate, and reason over human language — including low-resource and Turkish NLP.</p>
+      </div>
+      <div class="research-card">
+        <div class="rc-icon rc-ml">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00b89c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
+            <line x1="4.22" y1="4.22" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.78" y2="19.78"/>
+            <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.78" y2="4.22"/>
+          </svg>
+        </div>
+        <h3>Machine Learning &amp; Deep Learning</h3>
+        <p>Designing scalable learning algorithms — from representation learning to large-scale neural architectures and efficient fine-tuning.</p>
+      </div>
+      <div class="research-card">
+        <div class="rc-icon rc-net">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f4a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </div>
+        <h3>Heterogeneous Networks</h3>
+        <p>Graph-based methods for knowledge representation and inference over multi-type, multi-relational network structures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="section-inner">
+    <div class="section-label reveal">Selected works</div>
+    <div class="section-title reveal">Publications</div>
+    <div class="pub-list reveal-stagger">
+      <div class="pub-item">
+        <span class="pub-year">2025</span>
+        <div class="pub-body">
+          <div class="pub-title">[Placeholder] A Novel Approach to Turkish Named Entity Recognition with Low-Resource Transfer Learning</div>
+          <div class="pub-authors">Author A, Author B, PI Name</div>
+          <span class="pub-venue">ACL 2025</span>
+        </div>
+      </div>
+      <div class="pub-item">
+        <span class="pub-year">2025</span>
+        <div class="pub-body">
+          <div class="pub-title">[Placeholder] Heterogeneous Graph Neural Networks for Multi-Relational Reasoning</div>
+          <div class="pub-authors">Author C, Author D, PI Name</div>
+          <span class="pub-venue">NeurIPS 2025</span>
+        </div>
+      </div>
+      <div class="pub-item">
+        <span class="pub-year">2024</span>
+        <div class="pub-body">
+          <div class="pub-title">[Placeholder] Efficient Fine-Tuning of Large Language Models for Domain Adaptation</div>
+          <div class="pub-authors">Author E, PI Name</div>
+          <span class="pub-venue">EMNLP 2024</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- PEOPLE -->
+<section id="people">
+  <div class="section-inner">
+    <div class="section-label reveal">The team</div>
+    <div class="section-title reveal">People</div>
+
+    <div class="people-section-title">Principal Investigator</div>
+    <div class="people-grid reveal-stagger" style="margin-bottom:2rem">
+      <div class="person-card person-pi">
+        <div class="person-avatar" style="background:var(--navy)">PI</div>
+        <span class="pi-badge">P.I.</span>
+        <h4>Prof. [Name Surname]</h4>
+        <p>Assistant Professor<br>Dept. of Computer Engineering</p>
+      </div>
+    </div>
+
+    <div class="people-section-title">PhD Students</div>
+    <div class="people-grid reveal-stagger" style="margin-bottom:2rem">
+      <div class="person-card">
+        <div class="person-avatar" style="background:#1a73e8">AB</div>
+        <h4>[Name Surname]</h4>
+        <p>PhD Student<br>NLP &amp; LLMs</p>
+      </div>
+      <div class="person-card">
+        <div class="person-avatar" style="background:#00b89c">CD</div>
+        <h4>[Name Surname]</h4>
+        <p>PhD Student<br>Graph Learning</p>
+      </div>
+    </div>
+
+    <div class="people-section-title">Master's Students</div>
+    <div class="people-grid reveal-stagger">
+      <div class="person-card">
+        <div class="person-avatar" style="background:#8b5cf6">EF</div>
+        <h4>[Name Surname]</h4>
+        <p>MSc Student<br>Deep Learning</p>
+      </div>
+      <div class="person-card">
+        <div class="person-avatar" style="background:#f4a623">GH</div>
+        <h4>[Name Surname]</h4>
+        <p>MSc Student<br>NLP</p>
+      </div>
+      <div class="person-card">
+        <div class="person-avatar" style="background:#ef4444">IJ</div>
+        <h4>[Name Surname]</h4>
+        <p>MSc Student<br>Heterogeneous Networks</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label">Reach us</div>
+    <div class="section-title">Contact</div>
+    <div class="contact-grid reveal-stagger">
+      <div class="contact-item">
+        <label>Address</label>
+        <span>Dept. of Computer Engineering<br>University<br>Turkey</span>
+      </div>
+      <div class="contact-item">
+        <label>Email</label>
+        <a>xxx</a> <!-- doğru mail girildiğinde a nın yanına bunu ekle: href="mailto:xxx" -->
+      </div>
+      <div class="contact-item">
+        <label>GitHub</label>
+        <a>xxx</a> <!-- doğru mail girildiğinde a nın yanına bunu ekle: href="web adresi" target="_blank" -->
+      </div>
+      <div class="contact-item">
+        <label>Location</label>
+        <span>Bursa</span>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- burası sonradan aktif edilebilir
+<footer>
+  &copy; 2026 Uludağ University AI Research Lab &nbsp;&middot;&nbsp; Bursa, Turkey
+</footer>
+-->
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT — 3 bağımsız özellik
+     ═══════════════════════════════════════════ -->
+<script>
+
+  /* ── 1. NAVBAR: scroll'da gölge + aktif link vurgusu ───────────────
+     window.addEventListener('scroll') → kullanıcı her kaydırdığında çalışır.
+     classList.toggle(class, koşul) → koşul true ise ekle, false ise kaldır. */
+
+  const nav         = document.getElementById('mainNav');
+  const navAnchors  = document.querySelectorAll('.nav-links a');
+  const allSections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', () => {
+    // 10px kaydırıldıysa navbar'a gölge ekle
+    nav.classList.toggle('scrolled', window.scrollY > 10);
+
+    // Hangi section görünüyorsa o linki vurgula
+    let current = '';
+    allSections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+    });
+    navAnchors.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }, { passive: true });
+
+
+  /* ── 2. HAMBURGER MOBİL MENÜ ───────────────────────────────────────
+     Tıklayınca .open class'ı toggle edilir.
+     CSS bu class'a göre hamburger çizgilerini çarpıya çevirir.
+     closeMobile() linke tıklayınca drawer'ı kapatır.               */
+
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }
+
+
+  /* ── 3. SCROLL REVEAL — IntersectionObserver ───────────────────────
+     IntersectionObserver, tarayıcının "bu element ekranda görünür mü?"
+     sorusunu verimli şekilde takip eder. Klasik scroll event'e göre
+     çok daha performanslı çünkü tarayıcı kendi içinde hesaplıyor.
+
+     threshold: 0.12 → elementin %12'si göründüğünde tetikle
+     unobserve() → bir kez göründükten sonra izlemeyi durdur         */
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  // Sayfadaki tüm .reveal ve .reveal-stagger elementlerini izlemeye başla
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => {
+    observer.observe(el);
+  });
+
+</script>
+</body>
+</html>
